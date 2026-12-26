@@ -38,6 +38,7 @@ export default function ContactPage() {
   const [branches, setBranches] = useState<Branch[]>([])
   const [pickupAddress, setPickupAddress] = useState('')
   const [contactHours, setContactHours] = useState('')
+  const [whatsapp2, setWhatsapp2] = useState('')
   const [tourUrl, setTourUrl] = useState<string | null>(null)
   const [newsletter, setNewsletter] = useState('')
   const [sent, setSent] = useState(false)
@@ -55,8 +56,9 @@ export default function ContactPage() {
       setPickupAddress((config as any)?.pickup_address ?? '')
       // Horario de atención editable desde el panel (Contacto y Redes).
       // Consulta propia para no depender de la lista de columnas de tienda-core.
-      const { data: hoursRow } = await supabase.from('store_config').select('contact_hours').eq('tenant_id', TENANT_ID()).maybeSingle()
+      const { data: hoursRow } = await supabase.from('store_config').select('contact_hours, whatsapp_number_2').eq('tenant_id', TENANT_ID()).maybeSingle()
       setContactHours((hoursRow as any)?.contact_hours ?? '')
+      setWhatsapp2((hoursRow as any)?.whatsapp_number_2 ?? '')
       setTourUrl((config as any)?.video_360_url ?? null)
     }
     load()
@@ -92,6 +94,12 @@ export default function ContactPage() {
                 </p>
               ) : (
                 <p className="text-xs text-zinc-400">Sin número configurado</p>
+              )}
+              {/* Segundo teléfono del local (panel > Contacto y Redes > WhatsApp 2) */}
+              {whatsapp2 && (
+                <p className="text-xs text-[var(--color-charcoal)] tracking-wide mt-1">
+                  TEL: {whatsapp2}
+                </p>
               )}
             </div>
 
