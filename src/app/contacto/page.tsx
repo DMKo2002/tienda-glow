@@ -37,6 +37,7 @@ export default function ContactPage() {
   const [facebook, setFacebook] = useState('')
   const [branches, setBranches] = useState<Branch[]>([])
   const [pickupAddress, setPickupAddress] = useState('')
+  const [contactHours, setContactHours] = useState('')
   const [tourUrl, setTourUrl] = useState<string | null>(null)
   const [newsletter, setNewsletter] = useState('')
   const [sent, setSent] = useState(false)
@@ -52,6 +53,10 @@ export default function ContactPage() {
       setFacebook((config as any)?.facebook_url ?? '')
       setBranches((config as any)?.branches ?? [])
       setPickupAddress((config as any)?.pickup_address ?? '')
+      // Horario de atención editable desde el panel (Contacto y Redes).
+      // Consulta propia para no depender de la lista de columnas de tienda-core.
+      const { data: hoursRow } = await supabase.from('store_config').select('contact_hours').eq('tenant_id', TENANT_ID()).maybeSingle()
+      setContactHours((hoursRow as any)?.contact_hours ?? '')
       setTourUrl((config as any)?.video_360_url ?? null)
     }
     load()
@@ -160,8 +165,9 @@ export default function ContactPage() {
           <p className="text-sm font-semibold text-[var(--color-charcoal)] mb-2">
             Para más información comunicarse con atención al cliente.
           </p>
-          <p className="text-sm text-zinc-500">
-            Horario de atención al cliente: Lunes a Viernes de 10 a 18 hs
+          {/* whitespace-pre-line: respeta los renglones que se escriben en el panel */}
+          <p className="text-sm text-zinc-500 whitespace-pre-line">
+            Horario de atención al cliente: {contactHours.trim() || 'Lunes a Viernes de 10 a 18 hs'}
           </p>
         </div>
 
